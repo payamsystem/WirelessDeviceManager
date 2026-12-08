@@ -1,53 +1,31 @@
 # Wireless Device Manager
 
-A small Windows 11 utility for identifying wireless mouse receivers and inspecting their USB/HID capabilities.
+ابزار سبک ویندوز برای دیدن و بررسی اولیه دانگل‌ها و دستگاه‌های HID؛ بدون نصب درایور و بدون دست‌کاری سخت‌افزار.
 
-## Scope
+## امکانات فعلی
 
-Keep the first version deliberately small:
+- نمایش رابط‌های HID متصل به ویندوز
+- نمایش نام، سازنده، وضعیت، VID، PID و شناسه دستگاه
+- جست‌وجو بر اساس نام، سازنده، VID، PID یا شناسه دستگاه
+- کپی شناسه دستگاه انتخاب‌شده
+- خروجی گزارش JSON
+- فایل اجرایی مستقل Windows x64 از طریق GitHub Actions
 
-- List connected USB/HID interfaces.
-- Show VID, PID, manufacturer, product, usage and report sizes.
-- Group interfaces belonging to the same physical receiver when Windows exposes reliable parent-device information.
-- Refresh the list when a device is connected or removed.
-- Export a simple diagnostic report.
+## ساخت دستی
 
-## Non-goals for the first version
-
-- No universal pairing claims.
-- No driver installation or filter drivers.
-- No firmware or EEPROM writes.
-- No Output/Feature report commands.
-- No plugin system, database, account system, or complex architecture.
-
-Pairing support may be considered later for a specifically identified and verified receiver protocol.
-
-## Technology
-
-- C# / WPF
-- .NET 10 (Windows x64)
-- Windows SetupAPI and HID APIs
-
-## Development status
-
-Initial repository. Build and hardware validation have not yet been completed.
-
-## Safety
-
-Discovery is read-only. Device strings and identifiers are treated as untrusted input. The application must not interfere with normal mouse or keyboard operation.
-
-
-## Build
-
-On Windows 11 with the .NET 10 SDK installed:
+روی Windows با .NET 10 SDK:
 
 ```powershell
 dotnet restore .\src\WirelessDeviceManager\WirelessDeviceManager.csproj
 dotnet build .\src\WirelessDeviceManager\WirelessDeviceManager.csproj -c Release
 ```
 
-GitHub Actions also builds and publishes a self-contained Windows x64 artifact on pushes and pull requests to `main`.
+برای دریافت فایل اجرایی مستقل، از بخش Actions مخزن آخرین اجرای موفق «Build Windows app» را باز و artifact با نام `WirelessDeviceManager-win-x64` را دریافت کنید.
 
-## Current implementation limits
+## محدودیت‌ها و ایمنی
 
-The first implementation lists Windows PnP devices in the HID class through WMI. It does not yet read raw HID report descriptors, group physical USB parents, or implement pairing. A listed HID interface is not necessarily a separate physical receiver.
+- فهرست فعلی رابط‌های HID ویندوز است؛ هر ردیف الزاماً یک دانگل فیزیکی نیست.
+- این نسخه هنوز descriptor و قابلیت‌های کامل HID را نمی‌خواند و رابط‌ها را بر اساس والد USB گروه‌بندی نمی‌کند.
+- Pairing عمومی برای همه دانگل‌ها قابل تضمین نیست.
+- برنامه هیچ درایوری نصب نمی‌کند، هیچ Output/Feature Report نمی‌فرستد و firmware یا EEPROM را تغییر نمی‌دهد.
+- ساخت موفق در CI به معنی آزمایش روی همه موس‌ها و دانگل‌های واقعی نیست.
