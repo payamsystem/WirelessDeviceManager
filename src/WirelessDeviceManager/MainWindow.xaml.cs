@@ -1,7 +1,9 @@
 using System.IO;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Management;
 using System.Text.Json;
+using System.Windows.Data;
 using Microsoft.Win32;
 
 namespace WirelessDeviceManager;
@@ -9,15 +11,37 @@ namespace WirelessDeviceManager;
 public partial class MainWindow : System.Windows.Window
 {
     private readonly ObservableCollection<HidDeviceInfo> _devices = new();
+    private ICollectionView _devicesView = null!;
 
     public MainWindow()
     {
         InitializeComponent();
-        DevicesGrid.ItemsSource = _devices;
+        _devicesView = CollectionViewSource.GetDefaultView(_devices);
+        _devicesView.Filter = FilterDevice;
+        DevicesGrid.ItemsSource = _devicesView;
         Loaded += (_, _) => RefreshDevices();
     }
 
     private void Refresh_Click(object sender, System.Windows.RoutedEventArgs e) => RefreshDevices();
+
+    private bool FilterDevice(object item)
+    {
+        if (item is not HidDeviceInfo device) return false;
+        var query = SearchTextBox?.Text?.Trim();
+        if (string.IsNullOrEmpty(query)) return true;
+
+        return device.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || device.Manufacturer.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || device.Vid.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || device.Pid.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || device.DeviceId.Contains(query, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void Search_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        _devicesView.Refresh();
+        StatusText.Text = $"تعداد موارد نمایش‌داده‌شده: {DevicesGrid.Items.Count} از {_devices.Count}";
+    }
 
     private void RefreshDevices()
     {
@@ -40,7 +64,8 @@ public partial class MainWindow : System.Windows.Window
                     Pid = pid
                 });
             }
-            StatusText.Text = $"تعداد رابط‌های HID شناسایی‌شده: {_devices.Count} — این فهرست شامل رابط‌هاست، نه الزاماً تعداد دانگل‌های فیزیکی.";
+            _devicesView.Refresh();
+            StatusText.Text = $"تعداد رابط‌های HID نمایش‌داده‌شده: {DevicesGrid.Items.Count} از {_devices.Count} — این فهرست لزوماً تعداد دانگل‌های فیزیکی نیست.";
         }
         catch (Exception ex)
         {
@@ -60,6 +85,25 @@ public partial class MainWindow : System.Windows.Window
             return value.Length >= 4 ? value[..4].ToUpperInvariant() : value.ToUpperInvariant();
         }
         return (Find(deviceId, "VID_"), Find(deviceId, "PID_"));
+    }
+
+    private void CopyDeviceId_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (DevicesGrid.SelectedItem is not HidDeviceInfo device)
+        {
+            StatusText.Text = "ابتدا یک دستگاه را از فهرست انتخاب کنید.";
+            return;
+        }
+
+        try
+        {
+            System.Windows.Clipboard.SetText(device.DeviceId);
+            StatusText.Text = "شناسه دستگاه کپی شد.";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"کپی شناسه انجام نشد: {ex.Message}";
+        }
     }
 
     private void Export_Click(object sender, System.Windows.RoutedEventArgs e)
