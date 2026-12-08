@@ -8,10 +8,17 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="مدیریت موس و دانگل بی‌سیم" FontSize="24" FontWeight="SemiBold" Margin="4,4,4,2"/>
             <TextBlock Text="شناسایی دستگاه‌های HID متصل به ویندوز؛ فقط خواندن اطلاعات" Foreground="Gray" Margin="4,0,4,12"/>
-            <WrapPanel>
-                <Button Content="بروزرسانی فهرست" Click="Refresh_Click"/>
-                <Button Content="خروجی JSON" Click="Export_Click"/>
+            <WrapPanel Margin="0,0,0,8">
+                <Button Content="بروزرسانی فهرست" Click="Refresh_Click" Margin="4"/>
+                <Button Content="کپی شناسه دستگاه انتخاب‌شده" Click="CopyDeviceId_Click" Margin="4"/>
+                <Button Content="خروجی JSON" Click="Export_Click" Margin="4"/>
             </WrapPanel>
+            <DockPanel Margin="4,0,4,8" LastChildFill="True">
+                <TextBlock Text="جست‌وجو:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox x:Name="SearchTextBox" Height="30" VerticalContentAlignment="Center"
+                         ToolTip="نام، سازنده، VID، PID یا شناسه دستگاه را وارد کنید"
+                         TextChanged="Search_TextChanged"/>
+            </DockPanel>
         </StackPanel>
         <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="4,10,4,0" Foreground="Gray"/>
         <DataGrid x:Name="DevicesGrid" AutoGenerateColumns="False" IsReadOnly="True"
