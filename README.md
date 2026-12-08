@@ -35,3 +35,19 @@ Initial repository. Build and hardware validation have not yet been completed.
 ## Safety
 
 Discovery is read-only. Device strings and identifiers are treated as untrusted input. The application must not interfere with normal mouse or keyboard operation.
+
+
+## Build
+
+On Windows 11 with the .NET 10 SDK installed:
+
+```powershell
+dotnet restore .\src\WirelessDeviceManager\WirelessDeviceManager.csproj
+dotnet build .\src\WirelessDeviceManager\WirelessDeviceManager.csproj -c Release
+```
+
+GitHub Actions also builds and publishes a self-contained Windows x64 artifact on pushes and pull requests to `main`.
+
+## Current implementation limits
+
+The first implementation lists Windows PnP devices in the HID class through WMI. It does not yet read raw HID report descriptors, group physical USB parents, or implement pairing. A listed HID interface is not necessarily a separate physical receiver.
